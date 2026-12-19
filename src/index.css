@@ -1,0 +1,458 @@
+@import "tailwindcss";
+
+@theme {
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--background));
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+  --font-family-sans: 'DM Sans', system-ui, sans-serif;
+  --font-family-mono: 'JetBrains Mono', 'Fira Code', monospace;
+  --animate-fade-in: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-slide-up: slideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-scale-in: scaleIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-pop-in: popIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root {
+  --sidebar-collapsed-width: 56px;
+  --background: 220 20% 97%;
+  --foreground: 224 15% 10%;
+  --card: 0 0% 100%;
+  --card-foreground: 224 15% 10%;
+  --border: 220 13% 91%;
+  --input: 220 13% 91%;
+  --ring: 252 87% 60%;
+  --primary: 252 87% 60%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 220 14% 94%;
+  --secondary-foreground: 224 15% 20%;
+  --muted: 220 14% 95%;
+  --muted-foreground: 220 9% 48%;
+  --accent: 220 14% 92%;
+  --accent-foreground: 224 15% 15%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 100%;
+  --radius: 0.75rem;
+  --sidebar-width: 240px;
+  --sidebar-bg: 0 0% 100%;
+  --shadow-card: 0 1px 3px 0 rgb(0 0 0 / 0.06), 0 1px 2px -1px rgb(0 0 0 / 0.04);
+  --shadow-card-hover: 0 4px 12px 0 rgb(0 0 0 / 0.08), 0 2px 4px -1px rgb(0 0 0 / 0.04);
+}
+
+.dark {
+  --background: 224 15% 8%;
+  --foreground: 220 15% 93%;
+  --card: 224 15% 11%;
+  --card-foreground: 220 15% 93%;
+  --border: 224 12% 18%;
+  --input: 224 12% 18%;
+  --ring: 252 87% 67%;
+  --primary: 252 87% 67%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 224 12% 16%;
+  --secondary-foreground: 220 15% 85%;
+  --muted: 224 12% 14%;
+  --muted-foreground: 220 8% 52%;
+  --accent: 224 12% 17%;
+  --accent-foreground: 220 15% 90%;
+  --destructive: 0 63% 42%;
+  --destructive-foreground: 0 0% 100%;
+  --sidebar-bg: 224 15% 10%;
+  --shadow-card: 0 1px 3px 0 rgb(0 0 0 / 0.2), 0 1px 2px -1px rgb(0 0 0 / 0.15);
+  --shadow-card-hover: 0 4px 16px 0 rgb(0 0 0 / 0.3), 0 2px 4px -1px rgb(0 0 0 / 0.2);
+}
+
+* { border-color: hsl(var(--border)); }
+
+body {
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: 'DM Sans', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px hsl(var(--ring));
+}
+
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--border)) transparent;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   ANIMATION SYSTEM
+   All animations are CSS-only, triggered by `is-visible` class
+   added via useScrollReveal hook. Zero JS animation libraries.
+───────────────────────────────────────────────────────────── */
+
+/* Spring easing — feels physical, not robotic */
+:root {
+  --ease-spring:  cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-in-out:  cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ── Page entry — animate-fade-in on route mount ────────────
+   Used on the top-level div of every page component.
+──────────────────────────────────────────────────────────── */
+@keyframes cursorBlink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+
+@keyframes floatBob {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-4px); }
+}
+
+@keyframes shimmerSweep {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(100%); }
+}
+
+@keyframes glowPulse {
+  0%, 100% { box-shadow: 0 0 0 0 hsl(var(--ring) / 0); }
+  50%       { box-shadow: 0 0 0 4px hsl(var(--ring) / 0.15); }
+}
+
+@keyframes slideInIndicator {
+  from { transform: scaleY(0); }
+  to   { transform: scaleY(1); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes slideInLeft {
+  from { opacity: 0; transform: translateX(-16px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(16px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.94); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes popIn {
+  0%   { opacity: 0; transform: scale(0.88); }
+  60%  { transform: scale(1.03); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* ── Scroll reveal — base class ─────────────────────────────
+   .reveal        → fade + slide up (default)
+   .reveal-scale  → fade + scale up
+   .reveal-left   → fade + slide from left
+   .reveal-right  → fade + slide from right
+──────────────────────────────────────────────────────────── */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity  0.6s var(--ease-spring),
+    transform 0.6s var(--ease-spring);
+  will-change: opacity, transform;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-scale {
+  opacity: 0;
+  transform: scale(0.95);
+  transition:
+    opacity  0.5s var(--ease-spring),
+    transform 0.5s var(--ease-spring);
+  will-change: opacity, transform;
+}
+.reveal-scale.is-visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.reveal-left {
+  opacity: 0;
+  transform: translateX(-20px);
+  transition:
+    opacity  0.55s var(--ease-spring),
+    transform 0.55s var(--ease-spring);
+  will-change: opacity, transform;
+}
+.reveal-left.is-visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.reveal-right {
+  opacity: 0;
+  transform: translateX(20px);
+  transition:
+    opacity  0.55s var(--ease-spring),
+    transform 0.55s var(--ease-spring);
+  will-change: opacity, transform;
+}
+.reveal-right.is-visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* ── Staggered card grid ─────────────────────────────────────
+   Wrap a grid in `stagger-grid`. Each child animates in
+   sequence. Supports up to 16 items.
+──────────────────────────────────────────────────────────── */
+.stagger-grid > * {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity  0.5s var(--ease-spring),
+    transform 0.5s var(--ease-spring);
+  will-change: opacity, transform;
+}
+
+.stagger-grid.is-visible > *,
+.is-visible .stagger-grid > * {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Stagger delays — 40ms steps feel snappy but readable */
+.stagger-grid.is-visible > *:nth-child(1),  .is-visible .stagger-grid > *:nth-child(1)  { transition-delay:   0ms; }
+.stagger-grid.is-visible > *:nth-child(2),  .is-visible .stagger-grid > *:nth-child(2)  { transition-delay:  40ms; }
+.stagger-grid.is-visible > *:nth-child(3),  .is-visible .stagger-grid > *:nth-child(3)  { transition-delay:  80ms; }
+.stagger-grid.is-visible > *:nth-child(4),  .is-visible .stagger-grid > *:nth-child(4)  { transition-delay: 120ms; }
+.stagger-grid.is-visible > *:nth-child(5),  .is-visible .stagger-grid > *:nth-child(5)  { transition-delay: 160ms; }
+.stagger-grid.is-visible > *:nth-child(6),  .is-visible .stagger-grid > *:nth-child(6)  { transition-delay: 200ms; }
+.stagger-grid.is-visible > *:nth-child(7),  .is-visible .stagger-grid > *:nth-child(7)  { transition-delay: 240ms; }
+.stagger-grid.is-visible > *:nth-child(8),  .is-visible .stagger-grid > *:nth-child(8)  { transition-delay: 280ms; }
+.stagger-grid.is-visible > *:nth-child(9),  .is-visible .stagger-grid > *:nth-child(9)  { transition-delay: 320ms; }
+.stagger-grid.is-visible > *:nth-child(10), .is-visible .stagger-grid > *:nth-child(10) { transition-delay: 360ms; }
+.stagger-grid.is-visible > *:nth-child(11), .is-visible .stagger-grid > *:nth-child(11) { transition-delay: 400ms; }
+.stagger-grid.is-visible > *:nth-child(12), .is-visible .stagger-grid > *:nth-child(12) { transition-delay: 440ms; }
+.stagger-grid.is-visible > *:nth-child(13), .is-visible .stagger-grid > *:nth-child(13) { transition-delay: 480ms; }
+.stagger-grid.is-visible > *:nth-child(14), .is-visible .stagger-grid > *:nth-child(14) { transition-delay: 520ms; }
+.stagger-grid.is-visible > *:nth-child(15), .is-visible .stagger-grid > *:nth-child(15) { transition-delay: 560ms; }
+.stagger-grid.is-visible > *:nth-child(16), .is-visible .stagger-grid > *:nth-child(16) { transition-delay: 600ms; }
+
+/* ── Hover micro-interactions ────────────────────────────────
+   Add to any interactive element for a tactile press feel.
+──────────────────────────────────────────────────────────── */
+.press-effect {
+  transition: transform 0.12s var(--ease-in-out);
+}
+.press-effect:active {
+  transform: scale(0.97);
+}
+
+/* ── Float bob — gentle levitation for badges/pills ─────────
+   Use on hero badge or promo elements.
+──────────────────────────────────────────────────────────── */
+.float-bob {
+  animation: floatBob 3s ease-in-out infinite;
+}
+
+/* ── Card shimmer sweep on hover ─────────────────────────────
+   Wrap content in relative, add .shimmer-hover as sibling.
+──────────────────────────────────────────────────────────── */
+.shimmer-hover {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.shimmer-hover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 40%,
+    rgba(255,255,255,0.18) 50%,
+    transparent 60%
+  );
+  transform: translateX(-100%);
+  transition: none;
+}
+.group:hover .shimmer-hover::after {
+  animation: shimmerSweep 0.55s var(--ease-out-expo) forwards;
+}
+
+/* ── Active nav indicator bar ────────────────────────────────
+   Absolute left bar that slides in when nav item is active.
+──────────────────────────────────────────────────────────── */
+.nav-indicator {
+  position: absolute;
+  left: 0;
+  top: 20%;
+  bottom: 20%;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+  background: hsl(var(--primary));
+  animation: slideInIndicator 0.2s var(--ease-spring) both;
+  transform-origin: top;
+}
+
+/* ── Shimmer skeleton loader ─────────────────────────────────
+   Use on placeholder elements while content loads.
+──────────────────────────────────────────────────────────── */
+@keyframes shimmer {
+  from { background-position: -200% center; }
+  to   { background-position:  200% center; }
+}
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    hsl(var(--muted)) 25%,
+    hsl(var(--accent)) 50%,
+    hsl(var(--muted)) 75%
+  );
+  background-size: 200% auto;
+  animation: shimmer 1.6s linear infinite;
+  border-radius: var(--radius);
+}
+
+/* ── Pulse dot — live / active indicator ────────────────────
+   <span class="pulse-dot" /> renders a breathing green dot.
+──────────────────────────────────────────────────────────── */
+@keyframes pulseDot {
+  0%, 100% { opacity: 1;    transform: scale(1); }
+  50%       { opacity: 0.5; transform: scale(1.4); }
+}
+.pulse-dot {
+  display: inline-block;
+  width:  8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+  animation: pulseDot 2s ease-in-out infinite;
+}
+
+/* ── Reduced motion — disable everything ────────────────────
+   CSS safety net on top of the useReducedMotion hook.
+──────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  .reveal,
+  .reveal-scale,
+  .reveal-left,
+  .reveal-right,
+  .stagger-grid > *,
+  .is-visible .stagger-grid > *,
+  .skeleton,
+  .pulse-dot,
+  .float-bob,
+  .shimmer-hover::after,
+  .nav-indicator {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Gradient text */
+.text-gradient {
+  background: linear-gradient(135deg, hsl(252 85% 57%), hsl(280 85% 62%));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.dark .text-gradient {
+  background: linear-gradient(135deg, hsl(252 85% 68%), hsl(280 85% 72%));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Sidebar layout — pure CSS, no Tailwind conflict */
+.sidebar-layout {
+  min-height: 100vh;
+}
+
+.sidebar-rail {
+  width: var(--sidebar-width);
+  flex-shrink: 0;
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  background: hsl(var(--sidebar-bg, var(--card)));
+  border-right: 1px solid hsl(var(--border));
+  display: flex;
+  flex-direction: column;
+  z-index: 50;
+  overflow: hidden;
+  /* width transition for desktop collapse */
+  transition: width 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Desktop collapse — shrinks to icon-only rail */
+@media (min-width: 768px) {
+  .sidebar-rail.is-collapsed {
+    width: var(--sidebar-collapsed-width);
+  }
+}
+
+/* Content area offset — driven by CSS var so it transitions with sidebar */
+.sidebar-content-offset {
+  padding-left: var(--sidebar-width);
+  transition: padding-left 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.sidebar-content-offset.is-collapsed {
+  padding-left: var(--sidebar-collapsed-width);
+}
+
+@media (max-width: 767px) {
+  /* On mobile the sidebar slides in over content — no offset needed */
+  .sidebar-rail {
+    transform: translateX(-100%);
+    /* override width transition with transform transition on mobile */
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    width: 280px !important;
+    box-shadow: 4px 0 24px rgb(0 0 0 / 0.15);
+  }
+  .sidebar-rail.is-open {
+    transform: translateX(0);
+  }
+  .sidebar-content-offset {
+    padding-left: 0 !important;
+    transition: none;
+  }
+}
+
+/* Tool card shadow utility */
+.card-shadow {
+  box-shadow: var(--shadow-card);
+}
+.card-shadow-hover:hover {
+  box-shadow: var(--shadow-card-hover);
+}
