@@ -4,13 +4,51 @@ import { Search, X, Clock, Heart, ArrowRight } from 'lucide-react'
 import { useSearch } from '@/hooks/useSearch'
 import { useRecentTools } from '@/hooks/useRecentTools'
 import { useFavorites } from '@/hooks/useFavorites'
+import { getIcon } from '@/lib/icons'
 import { cn, isToolNew } from '@/lib/utils'
+
+type FuseMatch = { key?: string; indices: readonly [number, number][] }
+
+function highlightMatch(text: string, indices: readonly [number, number][] | undefined): React.ReactNode {
+  if (!indices || indices.length === 0) return text
+  const parts: React.ReactNode[] = []
+  let last = 0
+  for (const [start, end] of indices) {
+    if (start > last) parts.push(text.slice(last, start))
+    parts.push(<mark key={start} className="bg-transparent text-primary font-semibold not-italic">{text.slice(start, end + 1)}</mark>)
+    last = end + 1
+  }
+  if (last < text.length) parts.push(text.slice(last))
+  return parts
+}
 
 interface CommandPaletteProps {
   open: boolean
   onClose: () => void
 }
 
+const CATEGORY_ICON_BG: Record<string, string> = {
+  images: 'bg-violet-100 dark:bg-violet-900/30',
+  pdf: 'bg-red-100 dark:bg-red-900/30',
+  developer: 'bg-blue-100 dark:bg-blue-900/30',
+  data: 'bg-emerald-100 dark:bg-emerald-900/30',
+  text: 'bg-pink-100 dark:bg-pink-900/30',
+  files: 'bg-orange-100 dark:bg-orange-900/30',
+  math: 'bg-cyan-100 dark:bg-cyan-900/30',
+  security: 'bg-emerald-100 dark:bg-emerald-900/30',
+  network: 'bg-sky-100 dark:bg-sky-900/30',
+}
+const CATEGORY_ICON_COLOR: Record<string, string> = {
+  images: 'text-violet-600 dark:text-violet-400',
+  pdf: 'text-red-600 dark:text-red-400',
+  developer: 'text-blue-600 dark:text-blue-400',
+  data: 'text-emerald-600 dark:text-emerald-400',
+  text: 'text-pink-600 dark:text-pink-400',
+  files: 'text-orange-600 dark:text-orange-400',
+  math: 'text-cyan-600 dark:text-cyan-400',
+  security: 'text-emerald-600 dark:text-emerald-400',
+  network: 'text-sky-600 dark:text-sky-400',
+}
 const CATEGORY_COLORS: Record<string, string> = {
   images: 'bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-400',
   pdf: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
@@ -18,13 +56,16 @@ const CATEGORY_COLORS: Record<string, string> = {
   data: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
   text: 'bg-pink-100 text-pink-700 dark:bg-pink-900/30 dark:text-pink-400',
   files: 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400',
+  math: 'bg-cyan-100 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-400',
+  security: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400',
+  network: 'bg-sky-100 text-sky-700 dark:bg-sky-900/30 dark:text-sky-400',
 }
 
 type Tab = 'recent' | 'favorites'
 
 export function CommandPalette({ open, onClose }: CommandPaletteProps) {
   const navigate = useNavigate()
-  const { query, setQuery, results, hasQuery } = useSearch()
+  const { query, setQuery, results, rawResults, hasQuery } = useSearch()
   const { recentTools } = useRecentTools()
   const { favoriteTools } = useFavorites()
   const inputRef = useRef<HTMLInputElement>(null)
@@ -118,7 +159,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
         )}
 
         {/* Results */}
-        <div className="max-h-[360px] overflow-y-auto scrollbar-thin">
+        <div className="max-h-[380px] overflow-y-auto scrollbar-none">
           {displayTools.length === 0 ? (
             <div className="px-4 py-10 text-center text-sm text-muted-foreground">{emptyMsg}</div>
           ) : (
@@ -131,27 +172,44 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
                 </div>
               )}
               <ul ref={listRef} className="pb-2">
-                {displayTools.map((tool, i) => (
-                  <li key={tool.id}>
-                    <button
-                      className={cn(
-                        'w-full flex items-center justify-between px-4 py-2.5 text-sm transition-colors',
-                        i === activeIdx ? 'bg-accent' : 'hover:bg-accent/50'
-                      )}
-                      onMouseEnter={() => setActiveIdx(i)}
-                      onClick={() => { navigate(tool.route); onClose() }}
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="font-medium truncate">{tool.name}</span>
-                        <span className={cn('text-xs px-1.5 py-0.5 rounded-full shrink-0', CATEGORY_COLORS[tool.category] ?? 'bg-muted text-muted-foreground')}>
-                          {tool.category}
-                        </span>
-                        {isToolNew(tool) && <span className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">NEW</span>}
-                      </div>
-                      <ArrowRight className={cn('h-3.5 w-3.5 text-muted-foreground shrink-0 transition-opacity', i === activeIdx ? 'opacity-100' : 'opacity-0')} />
-                    </button>
-                  </li>
-                ))}
+                {displayTools.map((tool, i) => {
+                  const fuseMatch = hasQuery ? rawResults.find(r => r.item.id === tool.id) : undefined
+                  const nameMatch = fuseMatch?.matches?.find((m: FuseMatch) => m.key === 'name')
+                  const descMatch = fuseMatch?.matches?.find((m: FuseMatch) => m.key === 'description')
+                  return (
+                    <li key={tool.id}>
+                      <button
+                        className={cn(
+                          'w-full flex items-center justify-between px-4 py-2.5 text-sm transition-colors text-left',
+                          i === activeIdx ? 'bg-accent' : 'hover:bg-accent/50'
+                        )}
+                        onMouseEnter={() => setActiveIdx(i)}
+                        onClick={() => { navigate(tool.route); onClose() }}
+                      >
+                        <div className="flex items-center gap-3 min-w-0 flex-1">
+                          {(() => { const ToolIcon = getIcon(tool.icon); return <div className={cn('rounded-md p-1.5 shrink-0', CATEGORY_ICON_BG[tool.category] ?? 'bg-muted')}><ToolIcon className={cn('h-3.5 w-3.5', CATEGORY_ICON_COLOR[tool.category] ?? 'text-muted-foreground')} /></div> })()}
+                          <div className="flex flex-col gap-0.5 min-w-0 flex-1">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span className="font-medium truncate">
+                                {nameMatch ? highlightMatch(tool.name, nameMatch.indices) : tool.name}
+                              </span>
+                              <span className={cn('text-xs px-1.5 py-0.5 rounded-full shrink-0', CATEGORY_COLORS[tool.category] ?? 'bg-muted text-muted-foreground')}>
+                                {tool.category}
+                              </span>
+                              {isToolNew(tool) && <span className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 shrink-0">NEW</span>}
+                            </div>
+                            {hasQuery && (
+                              <p className="text-[11px] text-muted-foreground truncate leading-relaxed">
+                                {descMatch ? highlightMatch(tool.description, descMatch.indices) : tool.description}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                        <ArrowRight className={cn('h-3.5 w-3.5 text-muted-foreground shrink-0 ml-2 transition-opacity', i === activeIdx ? 'opacity-100' : 'opacity-0')} />
+                      </button>
+                    </li>
+                  )
+                })}
               </ul>
             </>
           )}

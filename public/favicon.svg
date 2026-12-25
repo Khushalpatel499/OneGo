@@ -1,4 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <rect width="32" height="32" rx="8" fill="#7c3aed"/>
-  <path d="M16 6L8 14h5v12h6V14h5L16 6z" fill="white"/>
+  <defs>
+    <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6d28d9"/>
+      <stop offset="100%" stop-color="#06b6d4"/>
+    </linearGradient>
+    <linearGradient id="g2" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#06b6d4"/>
+      <stop offset="100%" stop-color="#6d28d9"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Square 1 — slightly left, no rotation -->
+  <rect x="3" y="7" width="18" height="18" rx="4.5"
+    fill="url(#g1)" opacity="0.92"/>
+
+  <!-- Square 2 — overlapping, rotated 18deg, offset right -->
+  <rect x="11" y="7" width="18" height="18" rx="4.5"
+    fill="url(#g2)" opacity="0.92"
+    transform="rotate(18 20 16)"/>
+
+  <!-- Overlap highlight — small white rounded rect in center intersection -->
+  <rect x="13" y="12" width="7" height="7" rx="2"
+    fill="white" opacity="0.30"
+    transform="rotate(9 16 16)"/>
 </svg>

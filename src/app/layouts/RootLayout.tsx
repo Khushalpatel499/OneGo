@@ -1,16 +1,23 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
-import { Menu, Zap } from 'lucide-react'
+import { Menu } from 'lucide-react'
 import { Sidebar } from '@/components/navigation/Sidebar'
 import { Footer } from '@/components/navigation/Footer'
 import { CommandPalette } from '@/components/common/CommandPalette'
 import { PwaInstallBanner } from '@/components/common/PwaInstallBanner'
 import { ScrollToTop } from '@/components/common/ScrollToTop'
 import { BackToTopButton } from '@/components/common/BackToTopButton'
+import { RouteProgressBar } from '@/components/common/RouteProgressBar'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import { ShortcutsModal } from '@/components/common/ShortcutsModal'
+import { OfflineBanner } from '@/components/common/OfflineBanner'
+import { MobileBottomNav } from '@/components/navigation/MobileBottomNav'
+import { PageTransition } from '@/components/common/PageTransition'
+import { AppContext } from '@/app/providers/AppContext'
 import { useKeyboardShortcut } from '@/hooks/useKeyboardShortcut'
 import { recordToolVisit } from '@/lib/recentTools'
+import { recordToolUsage, checkMilestone } from '@/hooks/useToolUsage'
+import { useToast } from '@/hooks/useToast'
 
 export function RootLayout() {
   const [paletteOpen, setPaletteOpen] = useState(false)
@@ -20,11 +27,17 @@ export function RootLayout() {
     () => localStorage.getItem('sidebar-collapsed') === 'true'
   )
   const location = useLocation()
+  const { info } = useToast()
 
   useEffect(() => {
     const match = location.pathname.match(/^\/tools\/(.+)$/)
-    if (match) recordToolVisit(match[1])
-  }, [location.pathname])
+    if (match) {
+      recordToolVisit(match[1])
+      recordToolUsage(match[1])
+      const msg = checkMilestone()
+      if (msg) setTimeout(() => info(msg), 600)
+    }
+  }, [location.pathname, info])
 
   // Close mobile sidebar on route change
   useEffect(() => { setSidebarOpen(false) }, [location.pathname])
@@ -45,6 +58,8 @@ export function RootLayout() {
 
   return (
     <div className="sidebar-layout bg-background">
+      <PageTransition />
+      <RouteProgressBar />
       <ScrollToTop />
 
       <Sidebar
@@ -66,16 +81,31 @@ export function RootLayout() {
             <Menu className="h-5 w-5" />
           </button>
           <div className="flex items-center gap-2">
-            <div className="rounded-md bg-gradient-to-br from-violet-500 to-purple-600 p-1 shadow-sm">
-              <Zap className="h-3.5 w-3.5 text-white" />
-            </div>
+            <svg width="22" height="22" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="mh1" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stopColor="#6d28d9"/>
+                  <stop offset="100%" stopColor="#06b6d4"/>
+                </linearGradient>
+                <linearGradient id="mh2" x1="1" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#06b6d4"/>
+                  <stop offset="100%" stopColor="#6d28d9"/>
+                </linearGradient>
+              </defs>
+              <rect x="3" y="7" width="18" height="18" rx="4.5" fill="url(#mh1)" opacity="0.93"/>
+              <rect x="11" y="7" width="18" height="18" rx="4.5" fill="url(#mh2)" opacity="0.93" transform="rotate(18 20 16)"/>
+              <rect x="13" y="12" width="7" height="7" rx="2" fill="white" opacity="0.28" transform="rotate(9 16 16)"/>
+            </svg>
             <span className="font-bold text-[15px] tracking-tight">OneGo</span>
           </div>
         </header>
 
+        <OfflineBanner />
         <main className="flex-1">
           <ErrorBoundary resetKey={location.pathname}>
-            <Outlet />
+            <AppContext.Provider value={{ openPalette }}>
+              <Outlet />
+            </AppContext.Provider>
           </ErrorBoundary>
         </main>
 
@@ -86,6 +116,7 @@ export function RootLayout() {
       <ShortcutsModal open={shortcutsOpen} onClose={closeShortcuts} />
       <PwaInstallBanner />
       <BackToTopButton />
+      <MobileBottomNav onSearchOpen={openPalette} />
     </div>
   )
 }

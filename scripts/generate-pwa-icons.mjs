@@ -25,41 +25,101 @@ function chunk(type, data) {
   return Buffer.concat([len, t, data, c])
 }
 
+// Rotate point around center
+function rotatePoint(x, y, cx, cy, angleDeg) {
+  const rad = (angleDeg * Math.PI) / 180
+  const cos = Math.cos(rad), sin = Math.sin(rad)
+  return {
+    x: cos * (x - cx) - sin * (y - cy) + cx,
+    y: sin * (x - cx) + cos * (y - cy) + cy,
+  }
+}
+
+// Check if point is inside a rounded rect (axis-aligned)
+function inRoundedRect(x, y, rx, ry, rw, rh, radius) {
+  if (x < rx || x > rx + rw || y < ry || y > ry + rh) return false
+  const corners = [
+    [rx + radius, ry + radius],
+    [rx + rw - radius, ry + radius],
+    [rx + radius, ry + rh - radius],
+    [rx + rw - radius, ry + rh - radius],
+  ]
+  // corner zones
+  if (x < rx + radius && y < ry + radius)
+    return Math.hypot(x - corners[0][0], y - corners[0][1]) <= radius
+  if (x > rx + rw - radius && y < ry + radius)
+    return Math.hypot(x - corners[1][0], y - corners[1][1]) <= radius
+  if (x < rx + radius && y > ry + rh - radius)
+    return Math.hypot(x - corners[2][0], y - corners[2][1]) <= radius
+  if (x > rx + rw - radius && y > ry + rh - radius)
+    return Math.hypot(x - corners[3][0], y - corners[3][1]) <= radius
+  return true
+}
+
+// Lerp color
+function lerpColor(t, c1, c2) {
+  return [
+    Math.round(c1[0] + (c2[0] - c1[0]) * t),
+    Math.round(c1[1] + (c2[1] - c1[1]) * t),
+    Math.round(c1[2] + (c2[2] - c1[2]) * t),
+  ]
+}
+
+const VIOLET = [109, 40, 217]   // #6d28d9
+const CYAN   = [6, 182, 212]    // #06b6d4
+
 function createPng(size) {
   const sig = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])
   const ihdr = Buffer.alloc(13)
   ihdr.writeUInt32BE(size, 0); ihdr.writeUInt32BE(size, 4)
-  ihdr[8] = 8; ihdr[9] = 2 // 8-bit RGB
+  ihdr[8] = 8; ihdr[9] = 6 // RGBA
 
-  const cx = size / 2, cy = size / 2
-  const r = size * 0.32
-  const cornerR = size * 0.20
+  const pad = size * 0.09
+  const sqSize = size * 0.56
+  const radius = size * 0.14
+  const angle = 18
+
+  // Square 1: left-center
+  const s1x = pad
+  const s1y = size * 0.22
+
+  // Square 2: right-center, rotated 18deg around its own center
+  const s2x = size - pad - sqSize
+  const s2y = size * 0.22
+  const s2cx = s2x + sqSize / 2
+  const s2cy = s2y + sqSize / 2
+
   const rows = []
 
   for (let y = 0; y < size; y++) {
-    const row = [0] // filter byte per row
+    const row = [0] // filter byte
     for (let x = 0; x < size; x++) {
-      const dx = x - cx, dy = y - cy
-      const dist = Math.sqrt(dx * dx + dy * dy)
 
-      // Rounded corner mask
-      const inCorner = (
-        (x < cornerR && y < cornerR && Math.sqrt((x - cornerR) ** 2 + (y - cornerR) ** 2) > cornerR) ||
-        (x > size - cornerR && y < cornerR && Math.sqrt((x - (size - cornerR)) ** 2 + (y - cornerR) ** 2) > cornerR) ||
-        (x < cornerR && y > size - cornerR && Math.sqrt((x - cornerR) ** 2 + (y - (size - cornerR)) ** 2) > cornerR) ||
-        (x > size - cornerR && y > size - cornerR && Math.sqrt((x - (size - cornerR)) ** 2 + (y - (size - cornerR)) ** 2) > cornerR)
-      )
+      // Check square 1 (no rotation)
+      const in1 = inRoundedRect(x, y, s1x, s1y, sqSize, sqSize, radius)
 
-      if (inCorner) {
-        row.push(255, 255, 255) // white corners (transparent-ish)
-      } else if (dist < r) {
-        // White circle with purple lightning bolt
-        const nx = (x - cx) / r, ny = (y - cy) / r
-        const bolt = (ny < 0 && nx > ny * 0.5 - 0.15 && nx < ny * 0.5 + 0.35) ||
-                     (ny >= 0 && nx > ny * 0.5 - 0.35 && nx < ny * 0.5 + 0.15)
-        row.push(bolt ? 0x7c : 255, bolt ? 0x3a : 255, bolt ? 0xed : 255)
+      // Check square 2 (rotate point back by -angle to test in local space)
+      const p2 = rotatePoint(x, y, s2cx, s2cy, -angle)
+      const in2 = inRoundedRect(p2.x, p2.y, s2x, s2y, sqSize, sqSize, radius)
+
+      const inBoth = in1 && in2
+
+      if (inBoth) {
+        // Overlap: bright white-ish blend
+        row.push(220, 240, 255, 230)
+      } else if (in1) {
+        // Square 1: violet → cyan diagonal gradient (top-left to bottom-right)
+        const t = (x / size + y / size) / 2
+        const [r, g, b] = lerpColor(t, VIOLET, CYAN)
+        row.push(r, g, b, 235)
+      } else if (in2) {
+        // Square 2: cyan → violet (reversed)
+        const t = (x / size + y / size) / 2
+        const [r, g, b] = lerpColor(t, CYAN, VIOLET)
+        row.push(r, g, b, 235)
       } else {
-        row.push(0x7c, 0x3a, 0xed) // purple background
+        // Transparent background
+        row.push(0, 0, 0, 0)
       }
     }
     rows.push(Buffer.from(row))

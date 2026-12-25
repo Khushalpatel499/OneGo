@@ -1,12 +1,11 @@
 export const siteConfig = {
   name: 'OneGo',
   tagline: 'Everything you need. Right in your browser.',
-  description: 'Images, PDFs, data, code and files — all processed locally. Your files never leave this device.',
-  url: 'https://onego.pages.dev',
-  keywords: 'image compressor, pdf merger, json formatter, base64, csv to json, browser tools, privacy, local processing',
+  description: '180+ free browser tools for images, PDFs, data, code, security and files. 100% local processing — your files never leave your device.',
+  url: 'https://your-domain.com', // ← replace with your Vercel domain
+  keywords: 'free online tools, image compressor, pdf merger, json formatter, base64 encoder, csv to json, regex tester, password generator, browser tools, privacy tools, no upload, offline tools',
   themeColor: '#7c3aed',
-  // ── Author info — update these with your real details ──
-  author: 'Alex Johnson',
-  email: 'hello@alexjohnson.dev',
-  authorUrl: 'https://alexjohnson.dev',
+  author: 'Khushal Patel',
+  email: 'khushalp009@gmail.com',
+  authorUrl: 'https://onego.pages.dev',
 }

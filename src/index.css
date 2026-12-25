@@ -99,6 +99,40 @@ body {
   scrollbar-color: hsl(var(--border)) transparent;
 }
 
+.scrollbar-none {
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+/* Dark neon glow on cards */
+.dark .card-glow:hover {
+  box-shadow: 0 0 0 1px hsl(var(--primary) / 0.4), 0 0 20px hsl(var(--primary) / 0.15), 0 4px 24px hsl(0 0% 0% / 0.4);
+}
+
+/* Card shadow system */
+.card-shadow { box-shadow: 0 1px 3px hsl(0 0% 0% / 0.06), 0 1px 2px hsl(0 0% 0% / 0.04); }
+.card-shadow-hover:hover { box-shadow: 0 4px 16px hsl(0 0% 0% / 0.1), 0 2px 6px hsl(0 0% 0% / 0.06); }
+.dark .card-shadow { box-shadow: 0 1px 3px hsl(0 0% 0% / 0.3); }
+.dark .card-shadow-hover:hover { box-shadow: 0 4px 20px hsl(0 0% 0% / 0.5), 0 0 0 1px hsl(var(--primary) / 0.2); }
+
+/* ============================================================
+   #11 — Bento grid layout utilities
+   ============================================================ */
+.bento-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+}
+@media (max-width: 1024px) { .bento-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px)  { .bento-grid { grid-template-columns: 1fr; } }
+
+.bento-span-2 { grid-column: span 2; }
+.bento-span-3 { grid-column: span 3; }
+.bento-span-4 { grid-column: span 4; }
+.bento-row-2  { grid-row: span 2; }
+
 /* ─────────────────────────────────────────────────────────────
    ANIMATION SYSTEM
    All animations are CSS-only, triggered by `is-visible` class
@@ -135,14 +169,34 @@ body {
   50%       { box-shadow: 0 0 0 4px hsl(var(--ring) / 0.15); }
 }
 
+@keyframes blobDrift1 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33%       { transform: translate(30px, -20px) scale(1.05); }
+  66%       { transform: translate(-20px, 15px) scale(0.97); }
+}
+@keyframes blobDrift2 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  40%       { transform: translate(-25px, 20px) scale(1.04); }
+  70%       { transform: translate(20px, -15px) scale(0.98); }
+}
+
+@keyframes toastSlideIn {
+  from { opacity: 0; transform: translateX(110%); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes toastSlideOut {
+  from { opacity: 1; transform: translateX(0); }
+  to   { opacity: 0; transform: translateX(110%); }
+}
+
 @keyframes slideInIndicator {
   from { transform: scaleY(0); }
   to   { transform: scaleY(1); }
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 @keyframes slideUp {
   from { opacity: 0; transform: translateY(12px); }
@@ -278,6 +332,42 @@ body {
   animation: floatBob 3s ease-in-out infinite;
 }
 
+/* ── Hero gradient mesh blobs ────────────────────────────────
+   Two slow-drifting radial blobs behind the hero section.
+──────────────────────────────────────────────────────────── */
+.hero-blob-1 {
+  position: absolute;
+  width: 480px;
+  height: 480px;
+  border-radius: 50%;
+  background: radial-gradient(circle, hsl(252 87% 60% / 0.12) 0%, transparent 70%);
+  animation: blobDrift1 18s ease-in-out infinite;
+  pointer-events: none;
+}
+.hero-blob-2 {
+  position: absolute;
+  width: 360px;
+  height: 360px;
+  border-radius: 50%;
+  background: radial-gradient(circle, hsl(280 85% 62% / 0.10) 0%, transparent 70%);
+  animation: blobDrift2 22s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* ── glowPulse utility ───────────────────────────────────────
+   Apply to any element that should breathe with a ring glow.
+──────────────────────────────────────────────────────────── */
+.glow-pulse {
+  animation: glowPulse 2.4s ease-in-out infinite;
+}
+
+/* ── Toast slide-in from right ───────────────────────────────
+   Spring slide-in/out instead of plain fade.
+──────────────────────────────────────────────────────────── */
+.toast-enter {
+  animation: toastSlideIn 0.38s var(--ease-spring) both;
+}
+
 /* ── Card shimmer sweep on hover ─────────────────────────────
    Wrap content in relative, add .shimmer-hover as sibling.
 ──────────────────────────────────────────────────────────── */
@@ -318,6 +408,102 @@ body {
   background: hsl(var(--primary));
   animation: slideInIndicator 0.2s var(--ease-spring) both;
   transform-origin: top;
+}
+
+/* ── Marquee / ticker strip ──────────────────────────────────
+   Infinite horizontal scroll. Wrap two identical lists in
+   .marquee-track inside .marquee-outer.
+──────────────────────────────────────────────────────────── */
+@keyframes marqueeScroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+.marquee-outer {
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent 0%, black 8%, black 92%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, black 8%, black 92%, transparent 100%);
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 32s linear infinite;
+}
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+/* ── Hero stagger — children animate in sequence ────────────
+   Add .hero-stagger to hero content wrapper.
+──────────────────────────────────────────────────────────── */
+.hero-stagger > * {
+  opacity: 0;
+  transform: translateY(16px);
+  animation: fadeIn 0.5s var(--ease-spring) forwards;
+}
+.hero-stagger > *:nth-child(1) { animation-delay:  60ms; }
+.hero-stagger > *:nth-child(2) { animation-delay: 140ms; }
+.hero-stagger > *:nth-child(3) { animation-delay: 200ms; }
+.hero-stagger > *:nth-child(4) { animation-delay: 260ms; }
+.hero-stagger > *:nth-child(5) { animation-delay: 320ms; }
+.hero-stagger > *:nth-child(6) { animation-delay: 380ms; }
+
+/* ── Stat band ───────────────────────────────────────────────
+   Full-width dark band with glowing numbers.
+──────────────────────────────────────────────────────────── */
+.stat-band {
+  background: hsl(var(--muted) / 0.5);
+  border-top: 1px solid hsl(var(--border));
+  border-bottom: 1px solid hsl(var(--border));
+}
+.dark .stat-band {
+  background: hsl(var(--card));
+  border-top: 1px solid hsl(var(--border));
+  border-bottom: 1px solid hsl(var(--border));
+}
+
+/* ── Icon bounce on card hover ───────────────────────────────
+   Add .icon-bounce to the icon wrapper inside a .group card.
+──────────────────────────────────────────────────────────── */
+@keyframes iconBounce {
+  0%   { transform: scale(1)    translateY(0); }
+  35%  { transform: scale(1.18) translateY(-4px); }
+  55%  { transform: scale(0.95) translateY(1px); }
+  75%  { transform: scale(1.06) translateY(-2px); }
+  100% { transform: scale(1)    translateY(0); }
+}
+.group:hover .icon-bounce {
+  animation: iconBounce 0.5s var(--ease-spring) forwards;
+}
+
+/* ── Colored card hover shadow ───────────────────────────────
+   CSS custom property --shadow-color set inline per category.
+──────────────────────────────────────────────────────────── */
+.card-color-shadow:hover {
+  box-shadow: 0 8px 24px -4px var(--shadow-color, hsl(var(--primary) / 0.2)),
+              0 2px 8px -2px hsl(0 0% 0% / 0.08);
+}
+.dark .card-color-shadow:hover {
+  box-shadow: 0 8px 32px -4px var(--shadow-color, hsl(var(--primary) / 0.3)),
+              0 0 0 1px var(--shadow-color, hsl(var(--primary) / 0.15));
+}
+
+/* ── Sidebar sliding pill ────────────────────────────────────
+   The active background slides between items via a shared
+   absolutely-positioned element driven by CSS vars.
+──────────────────────────────────────────────────────────── */
+.sidebar-nav-pill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-radius: 0.5rem;
+  background: hsl(var(--accent));
+  transition: top 0.28s var(--ease-spring), height 0.28s var(--ease-spring);
+  pointer-events: none;
+  z-index: 0;
+}
+.dark .sidebar-nav-pill {
+  background: hsl(var(--accent));
+  outline: 1px solid hsl(var(--border));
 }
 
 /* ── Shimmer skeleton loader ─────────────────────────────────
@@ -369,8 +555,33 @@ body {
   .skeleton,
   .pulse-dot,
   .float-bob,
+  .hero-blob-1,
+  .hero-blob-2,
+  .glow-pulse,
+  .toast-enter,
   .shimmer-hover::after,
-  .nav-indicator {
+  .nav-indicator,
+  .tilt-card,
+  .grad-border::before,
+  .spotlight::before,
+  .aurora-bg::before,
+  .aurora-bg::after,
+  .aurora-mid,
+  .noise::after,
+  .magnetic,
+  .holo-card::after,
+  .ripple-wave,
+  .badge-pulse-ring::before,
+  .nav-underline::after,
+  .text-gradient-animate,
+  .btn-shine::after,
+  .search-glow:focus-within,
+  .page-wipe-play,
+  .section-divider,
+  .theme-icon-spin,
+  .marquee-track,
+  .hero-stagger > *,
+  .icon-bounce {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
@@ -378,14 +589,432 @@ body {
   }
 }
 
-/* Gradient text */
+/* ── 3D Tilt Card — perspective wrapper ─────────────────────
+   Add .tilt-card to any card. JS sets --rx / --ry via inline style.
+   The card lifts and tilts in true 3D perspective on hover.
+──────────────────────────────────────────────────────────── */
+.tilt-card {
+  transform-style: preserve-3d;
+  transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(0);
+  transition: transform 0.12s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
+  will-change: transform;
+}
+.tilt-card:hover {
+  box-shadow: 0 20px 40px -12px hsl(0 0% 0% / 0.18), 0 8px 16px -8px hsl(0 0% 0% / 0.12);
+}
+.dark .tilt-card:hover {
+  box-shadow: 0 20px 40px -12px hsl(0 0% 0% / 0.5), 0 0 0 1px hsl(var(--primary) / 0.25);
+}
+
+/* ── Gradient border sweep on hover ─────────────────────────
+   Add .grad-border to any card/button. On hover a violet→cyan
+   gradient border animates around the element.
+──────────────────────────────────────────────────────────── */
+@keyframes borderRotate {
+  from { --border-angle: 0deg; }
+  to   { --border-angle: 360deg; }
+}
+@property --border-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+.grad-border {
+  position: relative;
+  --border-angle: 0deg;
+}
+.grad-border::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--border-angle),
+    #6d28d9, #06b6d4, #6d28d9
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+.grad-border:hover::before {
+  opacity: 1;
+  animation: borderRotate 2.4s linear infinite;
+}
+
+/* ── Spotlight cursor effect ─────────────────────────────────
+   Add .spotlight to any container. JS sets --spotlight-x/y.
+   A radial light follows the cursor — premium feel.
+──────────────────────────────────────────────────────────── */
+.spotlight {
+  --spotlight-x: 50%;
+  --spotlight-y: 50%;
+  position: relative;
+  overflow: hidden;
+}
+.spotlight::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    600px circle at var(--spotlight-x) var(--spotlight-y),
+    hsl(252 87% 60% / 0.07) 0%,
+    transparent 60%
+  );
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity 0.3s ease;
+  opacity: 0;
+}
+.spotlight:hover::before {
+  opacity: 1;
+}
+.dark .spotlight::before {
+  background: radial-gradient(
+    600px circle at var(--spotlight-x) var(--spotlight-y),
+    hsl(252 87% 67% / 0.10) 0%,
+    transparent 60%
+  );
+}
+
+/* ── Aurora hero background ──────────────────────────────────
+   Add .aurora-bg to the hero section wrapper.
+   Three slow-moving color bands create a northern-lights feel.
+──────────────────────────────────────────────────────────── */
+@keyframes aurora1 {
+  0%, 100% { transform: translate(0%, 0%) scale(1.0); }
+  33%       { transform: translate(3%, -4%) scale(1.08); }
+  66%       { transform: translate(-2%, 3%) scale(0.96); }
+}
+@keyframes aurora2 {
+  0%, 100% { transform: translate(0%, 0%) scale(1.0); }
+  40%       { transform: translate(-4%, 3%) scale(1.06); }
+  70%       { transform: translate(3%, -2%) scale(0.97); }
+}
+@keyframes aurora3 {
+  0%, 100% { transform: translate(0%, 0%) scale(1.0); }
+  50%       { transform: translate(2%, 4%) scale(1.04); }
+}
+.aurora-bg {
+  position: relative;
+  overflow: hidden;
+}
+.aurora-bg::before,
+.aurora-bg::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  pointer-events: none;
+  z-index: 0;
+}
+.aurora-bg::before {
+  width: 55%;
+  height: 70%;
+  top: -20%;
+  left: -10%;
+  background: radial-gradient(ellipse, hsl(252 87% 60% / 0.13) 0%, transparent 70%);
+  animation: aurora1 20s ease-in-out infinite;
+}
+.aurora-bg::after {
+  width: 50%;
+  height: 60%;
+  bottom: -20%;
+  right: -5%;
+  background: radial-gradient(ellipse, hsl(187 100% 42% / 0.10) 0%, transparent 70%);
+  animation: aurora2 26s ease-in-out infinite;
+}
+.aurora-mid {
+  position: absolute;
+  width: 40%;
+  height: 50%;
+  top: 30%;
+  left: 40%;
+  border-radius: 50%;
+  filter: blur(70px);
+  background: radial-gradient(ellipse, hsl(280 85% 62% / 0.08) 0%, transparent 70%);
+  animation: aurora3 22s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── Noise texture overlay ───────────────────────────────────
+   Add .noise to any card/section for a subtle grain texture.
+   Pure CSS SVG data URI — zero extra files.
+──────────────────────────────────────────────────────────── */
+.noise::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0.025;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  background-size: 128px 128px;
+  mix-blend-mode: overlay;
+}
+.dark .noise::after {
+  opacity: 0.04;
+}
+
+/* ── Holographic card shimmer ───────────────────────────────
+   Add .holo-card to any card. On hover a rainbow iridescent
+   sheen sweeps across — like a holographic trading card.
+──────────────────────────────────────────────────────────── */
+@keyframes holoSweep {
+  0%   { background-position: 0% 50%; opacity: 0; }
+  20%  { opacity: 1; }
+  100% { background-position: 200% 50%; opacity: 0; }
+}
+.holo-card {
+  position: relative;
+  overflow: hidden;
+}
+.holo-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    hsl(280 100% 70% / 0.12) 30%,
+    hsl(200 100% 65% / 0.14) 40%,
+    hsl(160 100% 60% / 0.12) 50%,
+    hsl(60  100% 65% / 0.10) 60%,
+    transparent 70%
+  );
+  background-size: 200% 100%;
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: screen;
+}
+.holo-card:hover::after {
+  animation: holoSweep 0.7s var(--ease-out-expo) forwards;
+}
+
+/* ── Button / element ripple ─────────────────────────────────
+   Add position:relative + overflow:hidden to host element.
+   useRipple hook injects .ripple-wave spans on pointerdown.
+──────────────────────────────────────────────────────────── */
+@keyframes rippleExpand {
+  from { transform: scale(0); opacity: 0.35; }
+  to   { transform: scale(1); opacity: 0; }
+}
+.ripple-wave {
+  position: absolute;
+  border-radius: 50%;
+  background: hsl(var(--primary) / 0.25);
+  pointer-events: none;
+  animation: rippleExpand 0.55s var(--ease-out-expo) forwards;
+}
+
+/* ── Nav underline draw ─────────────────────────────────────
+   Add .nav-underline to nav links. On hover a line draws
+   left→right under the text. Pure CSS, no JS.
+──────────────────────────────────────────────────────────── */
+.nav-underline {
+  position: relative;
+}
+.nav-underline::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  right: 50%;
+  height: 2px;
+  border-radius: 1px;
+  background: hsl(var(--primary));
+  transition: left 0.25s var(--ease-spring), right 0.25s var(--ease-spring);
+}
+.nav-underline:hover::after {
+  left: 12px;
+  right: 12px;
+}
+
+/* ── New badge pulse ring ────────────────────────────────────
+   Radar-ping expanding ring behind "New" badges.
+──────────────────────────────────────────────────────────── */
+@keyframes pingRing {
+  0%   { transform: scale(1);   opacity: 0.55; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+.badge-pulse-ring {
+  position: relative;
+}
+.badge-pulse-ring::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #10b981;
+  animation: pingRing 1.8s ease-out infinite;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* ── Magnetic button ────────────────────────────────────────
+   Add .magnetic to any button/link. JS sets transform via
+   useMagneticButton hook — element physically pulls to cursor.
+──────────────────────────────────────────────────────────── */
+.magnetic {
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+  display: inline-flex;
+}
+
+/* ── Page transition curtain wipe ──────────────────────────────
+   .page-wipe sits fixed over everything. Adding
+   .page-wipe-play triggers the violet curtain animation.
+──────────────────────────────────────────────────────────── */
+@keyframes pageWipe {
+  0%   { opacity: 0.6; transform: scaleX(0); transform-origin: left; }
+  40%  { opacity: 0.6; transform: scaleX(1); transform-origin: left; }
+  60%  { opacity: 0.6; transform: scaleX(1); transform-origin: right; }
+  100% { opacity: 0;   transform: scaleX(0); transform-origin: right; }
+}
+.page-wipe {
+  background: linear-gradient(90deg, hsl(252 87% 60% / 0.15), hsl(200 100% 50% / 0.1));
+  transform: scaleX(0);
+  opacity: 0;
+  height: 3px;
+  top: 0;
+  bottom: auto;
+}
+.page-wipe-play {
+  animation: pageWipe 0.4s var(--ease-in-out) forwards;
+}
+
+/* ── Section divider draw ──────────────────────────────────────
+   Add .section-divider between sections. When .is-visible
+   is added (via useScrollReveal), the line draws left→right.
+──────────────────────────────────────────────────────────── */
+.section-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, hsl(var(--primary) / 0.3), hsl(280 85% 62% / 0.2), transparent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.8s var(--ease-out-expo);
+}
+.section-divider.is-visible {
+  transform: scaleX(1);
+}
+
+/* ── Sidebar active item glow ──────────────────────────────────
+   .sidebar-active-glow on active sidebar links adds a
+   soft colored shadow behind the item.
+──────────────────────────────────────────────────────────── */
+.sidebar-active-glow {
+  box-shadow: none;
+}
+
+/* ── Theme toggle spin ────────────────────────────────────────
+   Add .theme-icon to the sun/moon icon. On click it spins
+   360° + scales up briefly.
+──────────────────────────────────────────────────────────── */
+@keyframes themeSpin {
+  0%   { transform: rotate(0deg)   scale(1); }
+  40%  { transform: rotate(200deg) scale(1.3); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+.theme-icon-spin {
+  animation: themeSpin 0.5s var(--ease-spring) forwards;
+}
+
+/* ── Animated gradient text ─────────────────────────────────
+   Add .text-gradient-animate for a slowly shifting gradient.
+──────────────────────────────────────────────────────────── */
+@keyframes gradientShift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.text-gradient-animate {
+  background: linear-gradient(135deg, hsl(252 85% 57%), hsl(280 85% 62%), hsl(200 100% 50%), hsl(252 85% 57%));
+  background-size: 300% 300%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: gradientShift 6s ease infinite;
+}
+.dark .text-gradient-animate {
+  background: linear-gradient(135deg, hsl(252 85% 68%), hsl(280 85% 72%), hsl(200 100% 65%), hsl(252 85% 68%));
+  background-size: 300% 300%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: gradientShift 6s ease infinite;
+}
+
+
+
+/* ── Button shine sweep ──────────────────────────────────────
+   Add .btn-shine to any button for a light sweep on hover.
+──────────────────────────────────────────────────────────── */
+@keyframes shineSweep {
+  from { transform: translateX(-100%) skewX(-15deg); }
+  to   { transform: translateX(200%) skewX(-15deg); }
+}
+.btn-shine {
+  position: relative;
+  overflow: hidden;
+}
+.btn-shine::after {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0;
+  left: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent);
+  transform: translateX(-100%) skewX(-15deg);
+  pointer-events: none;
+}
+.btn-shine:hover::after {
+  animation: shineSweep 0.6s var(--ease-out-expo) forwards;
+}
+
+/* ── Search bar focus glow ───────────────────────────────────
+   Add .search-glow to the search input wrapper.
+──────────────────────────────────────────────────────────── */
+@keyframes searchGlow {
+  0%   { box-shadow: 0 0 0 0 hsl(var(--primary) / 0.3); }
+  100% { box-shadow: 0 0 0 6px hsl(var(--primary) / 0); }
+}
+.search-glow:focus-within {
+  animation: searchGlow 0.5s var(--ease-out-expo) forwards;
+  border-color: hsl(var(--primary) / 0.6) !important;
+  transform: scale(1.01);
+  transition: transform 0.2s var(--ease-spring), border-color 0.2s ease;
+}
+
+/* Dark mode dot-grid page background */
+.dark body {
+  background-image: radial-gradient(hsl(var(--border)) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Card band dot pattern */
+.band-dots::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(hsl(0 0% 0% / 0.06) 1px, transparent 1px);
+  background-size: 16px 16px;
+  pointer-events: none;
+}
+.dark .band-dots::before {
+  background-image: radial-gradient(hsl(0 0% 100% / 0.06) 1px, transparent 1px);
+}
+
 .text-gradient {
   background: linear-gradient(135deg, hsl(252 85% 57%), hsl(280 85% 62%));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
-
 .dark .text-gradient {
   background: linear-gradient(135deg, hsl(252 85% 68%), hsl(280 85% 72%));
   -webkit-background-clip: text;
@@ -393,7 +1022,22 @@ body {
   background-clip: text;
 }
 
-/* Sidebar layout — pure CSS, no Tailwind conflict */
+/* ── Glassmorphism navbar ────────────────────────────────────
+   .glass-nav upgrades the navbar to frosted glass.
+──────────────────────────────────────────────────────────── */
+.glass-nav {
+  background-color: hsl(var(--background) / 0.85) !important;
+  backdrop-filter: blur(16px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(160%) !important;
+  border-bottom: 1px solid hsl(var(--border)) !important;
+  box-shadow: 0 1px 0 0 hsl(var(--primary) / 0.08), 0 2px 16px hsl(0 0% 0% / 0.04) !important;
+}
+.dark .glass-nav {
+  background-color: hsl(var(--background) / 0.80) !important;
+  border-bottom: 1px solid hsl(var(--border)) !important;
+  box-shadow: 0 1px 0 0 hsl(var(--primary) / 0.15), 0 4px 24px hsl(0 0% 0% / 0.25) !important;
+}
+
 .sidebar-layout {
   min-height: 100vh;
 }

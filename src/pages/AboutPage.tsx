@@ -141,7 +141,7 @@ export default function AboutPage() {
           <p className="text-sm text-muted-foreground mt-1 mb-4 leading-relaxed">
             OneGo is a fully static React application — no backend, no database, no server.
             Heavy processing runs in <strong className="text-foreground">Web Workers</strong> to keep the UI responsive.
-            Deployed on <strong className="text-foreground">Cloudflare Pages</strong>.
+            Deployed on <strong className="text-foreground">Vercel</strong>.
           </p>
           <div className="rounded-2xl border bg-card card-shadow overflow-hidden">
             <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x">

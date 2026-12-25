@@ -34,7 +34,7 @@ export function Toaster() {
           <div
             key={t.id}
             className={cn(
-              'flex items-center gap-3 rounded-xl border px-4 py-3 shadow-lg text-sm font-medium pointer-events-auto animate-slide-up min-w-[260px] max-w-sm',
+              'flex items-center gap-3 rounded-xl border px-4 py-3 shadow-lg text-sm font-medium pointer-events-auto toast-enter min-w-[260px] max-w-sm',
               STYLES[t.type]
             )}
           >

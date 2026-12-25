@@ -9,6 +9,9 @@ const ToolPage = lazy(() => import('@/pages/ToolPage'))
 const AboutPage = lazy(() => import('@/pages/AboutPage'))
 const PrivacyPage = lazy(() => import('@/pages/PrivacyPage'))
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'))
+const DashboardPage = lazy(() => import('@/pages/DashboardPage'))
+const CollectionsPage = lazy(() => import('@/pages/CollectionsPage'))
+const ChangelogPage = lazy(() => import('@/pages/ChangelogPage'))
 
 function PageLoader() {
   return (
@@ -29,6 +32,9 @@ const router = createBrowserRouter([
       { path: 'category/:category', element: <Suspense fallback={<PageLoader />}><CategoryPage /></Suspense> },
       { path: 'about', element: <Suspense fallback={<PageLoader />}><AboutPage /></Suspense> },
       { path: 'privacy', element: <Suspense fallback={<PageLoader />}><PrivacyPage /></Suspense> },
+      { path: 'dashboard', element: <Suspense fallback={<PageLoader />}><DashboardPage /></Suspense> },
+      { path: 'collections', element: <Suspense fallback={<PageLoader />}><CollectionsPage /></Suspense> },
+      { path: 'changelog', element: <Suspense fallback={<PageLoader />}><ChangelogPage /></Suspense> },
       { path: '*', element: <Suspense fallback={<PageLoader />}><NotFoundPage /></Suspense> },
     ],
   },

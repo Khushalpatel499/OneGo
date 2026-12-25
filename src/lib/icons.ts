@@ -14,6 +14,20 @@ import {
   QrCode, ImageDown, CalendarClock,
   Link2, Ratio, Tag, FileJson2, ScanSearch, Ruler,
   Volume2, Mic, BookOpen, Blend, Eraser, Repeat, Eye, Lock, Sigma,
+  Calculator, Percent, Square, Highlighter,
+  Wifi, Network, FileSpreadsheet, Contrast, KeySquare, Terminal,
+  BookMarked, Eraser as EraserIcon, Grid3x3, Glasses, FlaskConical,
+  TimerReset, BookOpen as BookOpenIcon, Pen,
+  Cake, Landmark, Dices,
+  Activity, Globe2,
+  ArrowLeftRight, Divide, ShieldAlert,
+  GitBranch, Barcode,
+  NotebookPen,
+  Receipt, Users, CalendarDays, Laugh, Frame, FolderArchive, MonitorPlay, TrendingUp,
+  Smile, Sparkles, Keyboard, Flame, Moon, Fuel, Tags, Bot, Table2, DatabaseZap,
+  Beef, Droplets, Scale, FunctionSquare, Send, Minimize, CreditCard, FilePen,
+  TypeOutline, LayoutGrid,
+  Share2, RectangleHorizontal, SquareDashed, Grid2x2,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
@@ -33,6 +47,19 @@ export const iconMap: Record<string, LucideIcon> = {
   QrCode, ImageDown, CalendarClock,
   Link2, Ratio, Tag, FileJson2, ScanSearch, Ruler,
   Volume2, Mic, BookOpen, Blend, Eraser, Repeat, Eye, Lock, Sigma,
+  Calculator, Percent, Square, Highlighter,
+  Wifi, Network, FileSpreadsheet, Contrast, KeySquare, Terminal,
+  BookMarked, Grid3x3, Glasses, FlaskConical, TimerReset, Pen,
+  Cake, Landmark, Dices,
+  Activity, Globe2,
+  ArrowLeftRight, Divide, ShieldAlert,
+  GitBranch, Barcode,
+  NotebookPen,
+  Receipt, Users, CalendarDays, Laugh, Frame, FolderArchive, MonitorPlay, TrendingUp,
+  Smile, Sparkles, Keyboard, Flame, Moon, Fuel, Tags, Bot, Table2, DatabaseZap,
+  Beef, Droplets, Scale, FunctionSquare, Send, Minimize, CreditCard, FilePen,
+  TypeOutline, LayoutGrid,
+  Share2, RectangleHorizontal, SquareDashed, Grid2x2,
 }
 
 export function getIcon(name: string): LucideIcon {

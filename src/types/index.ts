@@ -1,6 +1,6 @@
 import type { LazyExoticComponent, ComponentType } from 'react'
 
-export type ToolCategory = 'images' | 'pdf' | 'developer' | 'data' | 'files' | 'text'
+export type ToolCategory = 'images' | 'pdf' | 'developer' | 'data' | 'files' | 'text' | 'math' | 'security' | 'network' | 'finance'
 
 export interface ToolMeta {
   id: string
@@ -12,7 +12,8 @@ export interface ToolMeta {
   keywords: string[]
   featured?: boolean
   isNew?: boolean
-  newUntil?: string // ISO date string — badge auto-hides after this date
+  newUntil?: string
+  requiresNetwork?: boolean
   component: LazyExoticComponent<ComponentType>
 }
 

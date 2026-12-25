@@ -11,10 +11,11 @@ const NOW = new Date().toISOString().split('T')[0]
 const registrySource = readFileSync(resolve(__dirname, '../src/registry/tool-registry.ts'), 'utf-8')
 const toolRoutes = [...registrySource.matchAll(/route:\s*'(\/tools\/[^']+)'/g)].map(m => m[1])
 
-const staticPages = ['/', '/tools', '/about', '/privacy']
+const staticPages = ['/', '/tools', '/about', '/privacy', '/dashboard', '/collections', '/changelog']
 const categoryRoutes = [
   '/category/images', '/category/pdf', '/category/developer',
   '/category/data', '/category/files', '/category/text',
+  '/category/math', '/category/security', '/category/network', '/category/finance',
 ]
 
 const allUrls = [...staticPages, ...categoryRoutes, ...toolRoutes]

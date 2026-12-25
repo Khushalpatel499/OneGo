@@ -51,4 +51,32 @@ export const CATEGORIES: CategoryMeta[] = [
     icon: 'Type',
     color: 'text-pink-500',
   },
+  {
+    id: 'math',
+    label: 'Math Tools',
+    description: 'Scientific calculator, percentages, primes and more.',
+    icon: 'Calculator',
+    color: 'text-cyan-500',
+  },
+  {
+    id: 'security',
+    label: 'Security Tools',
+    description: 'Encrypt, decrypt, hash and generate keys in your browser.',
+    icon: 'ShieldCheck',
+    color: 'text-emerald-500',
+  },
+  {
+    id: 'network',
+    label: 'Network Tools',
+    description: 'IP lookup, DNS queries, headers and user agent parsing.',
+    icon: 'Globe',
+    color: 'text-sky-500',
+  },
+  {
+    id: 'finance',
+    label: 'Finance Tools',
+    description: 'SIP, FD, GST, loan, inflation and personal finance calculators.',
+    icon: 'IndianRupee',
+    color: 'text-yellow-500',
+  },
 ]

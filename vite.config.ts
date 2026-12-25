@@ -10,13 +10,16 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'robots.txt', 'icons/*.png'],
       manifest: {
-        name: 'OneGo — Browser Utility Platform',
+        name: 'OneGo — Free Browser Tools',
         short_name: 'OneGo',
-        description: 'Everything you need. Right in your browser. 88+ tools for images, PDFs, data and files.',
+        description: '180+ free browser tools for images, PDFs, data, security and files. No uploads, no account, works offline.',
         theme_color: '#7c3aed',
         background_color: '#ffffff',
         display: 'standalone',
         start_url: '/',
+        scope: '/',
+        lang: 'en',
+        categories: ['utilities', 'productivity'],
         icons: [
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
           { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
