@@ -13,6 +13,12 @@ export function useScrollReveal<T extends HTMLElement = HTMLElement>(
   useEffect(() => {
     const el = ref.current
     if (!el) return
+     // If already in viewport on mount, make visible immediately
+    const rect = el.getBoundingClientRect()
+    if (rect.top < window.innerHeight) {
+      el.classList.add('is-visible')
+      return
+    }
 
     const observer = new IntersectionObserver(
       ([entry]) => {
