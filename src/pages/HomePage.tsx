@@ -430,7 +430,7 @@ export default function HomePage() {
             title="Featured Tools"
             action={<Link to="/tools" className="text-xs text-primary hover:underline flex items-center gap-1">View all <ArrowRight className="h-3 w-3" /></Link>}
           />
-          <div ref={featuredGridRef} className="stagger-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          <div ref={featuredGridRef} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             {featured.map(tool => <ToolCard key={tool.id} tool={tool} />)}
           </div>
         </section>
