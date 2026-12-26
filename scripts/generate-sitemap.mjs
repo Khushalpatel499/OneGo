@@ -4,7 +4,7 @@ import { resolve, dirname } from 'path'
 import { fileURLToPath } from 'url'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
-const BASE_URL = 'https://onego.pages.dev'
+const BASE_URL = 'https://one-go-khushal.vercel.app'
 const NOW = new Date().toISOString().split('T')[0]
 
 // Auto-extract tool routes from registry source (no need to maintain a separate list)
