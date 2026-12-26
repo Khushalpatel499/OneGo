@@ -425,7 +425,7 @@ export default function HomePage() {
 
         {/* Featured tools */}
         <div ref={divider1Ref} className="section-divider" />
-        <section ref={featuredRef} className="reveal">
+        <section ref={featuredRef}>
           <SectionHeader
             title="Featured Tools"
             action={<Link to="/tools" className="text-xs text-primary hover:underline flex items-center gap-1">View all <ArrowRight className="h-3 w-3" /></Link>}
