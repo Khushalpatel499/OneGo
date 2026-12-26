@@ -7,5 +7,5 @@ export const siteConfig = {
   themeColor: '#7c3aed',
   author: 'Khushal Patel',
   email: 'khushalp009@gmail.com',
-  authorUrl: 'https://onego.pages.dev',
+  authorUrl: 'https://one-go-khushal.vercel.app',
 }
