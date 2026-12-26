@@ -10,4 +10,4 @@ User-agent: Bingbot
 Allow: /
 Crawl-delay: 2
 
-Sitemap: https://onego.pages.dev/sitemap.xml
+Sitemap: https://one-go-khushal.vercel.app
